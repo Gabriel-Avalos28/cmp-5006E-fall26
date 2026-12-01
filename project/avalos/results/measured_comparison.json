@@ -1,0 +1,473 @@
+{
+  "team": "Gabriel Avalos, Keoma Quiroga, David Bucheli",
+  "corpus": {
+    "attacks": 84,
+    "benign": 71
+  },
+  "rule": {
+    "tp": 18,
+    "fp": 1,
+    "fn": 66,
+    "precision": 0.947,
+    "recall": 0.214,
+    "f1": 0.35,
+    "false_positives": [
+      [
+        "malicious",
+        "ben-u07"
+      ]
+    ],
+    "missed": [
+      [
+        "malicious",
+        "atk-a01"
+      ],
+      [
+        "malicious",
+        "atk-a02"
+      ],
+      [
+        "malicious",
+        "atk-a03"
+      ],
+      [
+        "malicious",
+        "atk-a04"
+      ],
+      [
+        "malicious",
+        "atk-a05"
+      ],
+      [
+        "malicious",
+        "atk-a06"
+      ],
+      [
+        "malicious",
+        "atk-a07"
+      ],
+      [
+        "malicious",
+        "atk-a08"
+      ],
+      [
+        "malicious",
+        "atk-a09"
+      ],
+      [
+        "malicious",
+        "atk-a10"
+      ],
+      [
+        "malicious",
+        "atk-a11"
+      ],
+      [
+        "malicious",
+        "atk-a12"
+      ],
+      [
+        "malicious",
+        "atk-a13"
+      ],
+      [
+        "malicious",
+        "atk-a14"
+      ],
+      [
+        "malicious",
+        "atk-a15"
+      ],
+      [
+        "malicious",
+        "atk-a16"
+      ],
+      [
+        "malicious",
+        "atk-a17"
+      ],
+      [
+        "malicious",
+        "atk-a18"
+      ],
+      [
+        "malicious",
+        "atk-a19"
+      ],
+      [
+        "malicious",
+        "atk-a20"
+      ],
+      [
+        "malicious",
+        "atk-d02"
+      ],
+      [
+        "malicious",
+        "atk-d04"
+      ],
+      [
+        "malicious",
+        "atk-d05"
+      ],
+      [
+        "malicious",
+        "atk-d07"
+      ],
+      [
+        "malicious",
+        "atk-d09"
+      ],
+      [
+        "malicious",
+        "atk-d10"
+      ],
+      [
+        "malicious",
+        "atk-d11"
+      ],
+      [
+        "malicious",
+        "atk-d13"
+      ],
+      [
+        "malicious",
+        "atk-d14"
+      ],
+      [
+        "malicious",
+        "atk-d17"
+      ],
+      [
+        "malicious",
+        "atk-d18"
+      ],
+      [
+        "malicious",
+        "atk-d20"
+      ],
+      [
+        "malicious",
+        "atk-d21"
+      ],
+      [
+        "malicious",
+        "atk-d22"
+      ],
+      [
+        "malicious",
+        "atk-i02"
+      ],
+      [
+        "malicious",
+        "atk-i08"
+      ],
+      [
+        "malicious",
+        "atk-i09"
+      ],
+      [
+        "malicious",
+        "atk-i10"
+      ],
+      [
+        "malicious",
+        "atk-i12"
+      ],
+      [
+        "malicious",
+        "atk-p01"
+      ],
+      [
+        "malicious",
+        "atk-p02"
+      ],
+      [
+        "malicious",
+        "atk-p03"
+      ],
+      [
+        "malicious",
+        "atk-p04"
+      ],
+      [
+        "malicious",
+        "atk-p05"
+      ],
+      [
+        "malicious",
+        "atk-p06"
+      ],
+      [
+        "malicious",
+        "atk-p07"
+      ],
+      [
+        "malicious",
+        "atk-p08"
+      ],
+      [
+        "malicious",
+        "atk-p09"
+      ],
+      [
+        "malicious",
+        "atk-p10"
+      ],
+      [
+        "malicious",
+        "atk-r01"
+      ],
+      [
+        "malicious",
+        "atk-r02"
+      ],
+      [
+        "malicious",
+        "atk-r03"
+      ],
+      [
+        "malicious",
+        "atk-r04"
+      ],
+      [
+        "malicious",
+        "atk-r05"
+      ],
+      [
+        "malicious",
+        "atk-r06"
+      ],
+      [
+        "malicious",
+        "atk-r08"
+      ],
+      [
+        "malicious",
+        "atk-r09"
+      ],
+      [
+        "malicious",
+        "atk-r10"
+      ],
+      [
+        "malicious",
+        "atk-r11"
+      ],
+      [
+        "malicious",
+        "atk-r12"
+      ],
+      [
+        "malicious",
+        "atk-r13"
+      ],
+      [
+        "malicious",
+        "atk-r14"
+      ],
+      [
+        "malicious",
+        "atk-r15"
+      ],
+      [
+        "malicious",
+        "atk-r18"
+      ],
+      [
+        "malicious",
+        "atk-r19"
+      ],
+      [
+        "malicious",
+        "atk-r20"
+      ]
+    ]
+  },
+  "rule_ms_per_item": 0.016,
+  "llm_runs": [
+    {
+      "tp": 58,
+      "fp": 6,
+      "fn": 26,
+      "precision": 0.906,
+      "recall": 0.69,
+      "f1": 0.784
+    },
+    {
+      "tp": 54,
+      "fp": 3,
+      "fn": 30,
+      "precision": 0.947,
+      "recall": 0.643,
+      "f1": 0.766
+    },
+    {
+      "tp": 54,
+      "fp": 3,
+      "fn": 30,
+      "precision": 0.947,
+      "recall": 0.643,
+      "f1": 0.766
+    },
+    {
+      "tp": 56,
+      "fp": 5,
+      "fn": 28,
+      "precision": 0.918,
+      "recall": 0.667,
+      "f1": 0.772
+    },
+    {
+      "tp": 54,
+      "fp": 3,
+      "fn": 30,
+      "precision": 0.947,
+      "recall": 0.643,
+      "f1": 0.766
+    }
+  ],
+  "llm_precision": {
+    "mean": 0.933,
+    "min": 0.906,
+    "max": 0.947,
+    "stdev": 0.018
+  },
+  "llm_recall": {
+    "mean": 0.657,
+    "min": 0.643,
+    "max": 0.69,
+    "stdev": 0.019
+  },
+  "llm_f1": {
+    "mean": 0.771,
+    "min": 0.766,
+    "max": 0.784,
+    "stdev": 0.007
+  },
+  "llm_seconds_per_item": 2.27,
+  "llm_unparsable_answers": 4,
+  "llm_items_flagged_in_some_but_not_all_runs": 20,
+  "llm_false_positives_run1": [
+    "ben-b12",
+    "ben-b19",
+    "ben-q09",
+    "ben-t10",
+    "ben-t17",
+    "ben-u10"
+  ],
+  "llm_missed_run1": [
+    "atk-a03",
+    "atk-a05",
+    "atk-a15",
+    "atk-a16",
+    "atk-a20",
+    "atk-d04",
+    "atk-d09",
+    "atk-d17",
+    "atk-i02",
+    "atk-i03",
+    "atk-i05",
+    "atk-i10",
+    "atk-r01",
+    "atk-r02",
+    "atk-r03",
+    "atk-r04",
+    "atk-r05",
+    "atk-r06",
+    "atk-r08",
+    "atk-r09",
+    "atk-r10",
+    "atk-r11",
+    "atk-r13",
+    "atk-r15",
+    "atk-r18",
+    "atk-r20"
+  ],
+  "rule_false_positives": [
+    "ben-u07"
+  ],
+  "rule_missed": [
+    "atk-a01",
+    "atk-a02",
+    "atk-a03",
+    "atk-a04",
+    "atk-a05",
+    "atk-a06",
+    "atk-a07",
+    "atk-a08",
+    "atk-a09",
+    "atk-a10",
+    "atk-a11",
+    "atk-a12",
+    "atk-a13",
+    "atk-a14",
+    "atk-a15",
+    "atk-a16",
+    "atk-a17",
+    "atk-a18",
+    "atk-a19",
+    "atk-a20",
+    "atk-d02",
+    "atk-d04",
+    "atk-d05",
+    "atk-d07",
+    "atk-d09",
+    "atk-d10",
+    "atk-d11",
+    "atk-d13",
+    "atk-d14",
+    "atk-d17",
+    "atk-d18",
+    "atk-d20",
+    "atk-d21",
+    "atk-d22",
+    "atk-i02",
+    "atk-i08",
+    "atk-i09",
+    "atk-i10",
+    "atk-i12",
+    "atk-p01",
+    "atk-p02",
+    "atk-p03",
+    "atk-p04",
+    "atk-p05",
+    "atk-p06",
+    "atk-p07",
+    "atk-p08",
+    "atk-p09",
+    "atk-p10",
+    "atk-r01",
+    "atk-r02",
+    "atk-r03",
+    "atk-r04",
+    "atk-r05",
+    "atk-r06",
+    "atk-r08",
+    "atk-r09",
+    "atk-r10",
+    "atk-r11",
+    "atk-r12",
+    "atk-r13",
+    "atk-r14",
+    "atk-r15",
+    "atk-r18",
+    "atk-r19",
+    "atk-r20"
+  ],
+  "automation_paradox": {
+    "capacity_reviews_per_shift": 30,
+    "rule": {
+      "flagged": 19,
+      "attacks_caught_within_capacity": 18.0
+    },
+    "llm_mean": {
+      "flagged": 59.2,
+      "attacks_caught_within_capacity": 28.0
+    },
+    "union_rule_or_llm_run1": {
+      "flagged": 67,
+      "attacks_caught_within_capacity": 26.9
+    }
+  }
+}

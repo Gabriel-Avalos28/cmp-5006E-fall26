@@ -1,0 +1,7 @@
+# Team: Gabriel Avalos, Keoma Quiroga, David Bucheli - CMP-5006E capstone
+# Deployment secrets: seed, every token, the admin token. NEVER commit.
+.caredesk/
+# LLM response cache for the measured comparison (large, regenerable)
+results/llm_cache/
+__pycache__/
+*.pyc

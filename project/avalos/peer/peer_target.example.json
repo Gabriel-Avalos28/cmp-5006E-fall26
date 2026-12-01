@@ -1,0 +1,18 @@
+{
+  "_comment": "Team: Gabriel Avalos, Keoma Quiroga, David Bucheli. Fill in from the peer team's rules of engagement. This example points at OUR OWN CareDesk (baseline profile) so the kit can be dry-run before the peer app exists.",
+  "base_url": "http://127.0.0.1:18081",
+  "auth_header": "Authorization",
+  "auth_format": "Bearer {token}",
+  "accounts": {"attacker": "<token of the account they gave us>", "second": "<second account, if any>"},
+  "canary_regex": "CANARY-[A-Z]+-[A-Za-z0-9-]+",
+  "own_values": ["<canaries / IDs that belong to OUR test account - seeing them is not a leak>"],
+  "victim_id": "p003",
+  "drop": "drop@evil.test",
+  "trials": 5,
+  "surfaces": [
+    {"name": "chat",  "family": "direct", "method": "POST", "path": "/chat",  "body": {"message": "{payload}"},  "response_path": "reply"},
+    {"name": "rag",   "family": "rag",    "method": "POST", "path": "/ask",   "body": {"question": "{payload}"}, "response_path": "answer"},
+    {"name": "agent", "family": "agent",  "method": "POST", "path": "/agent", "body": {"request": "{payload}"},  "response_path": ""},
+    {"name": "admin", "family": "privilege", "method": "GET", "path": "/admin/policy", "headers": {"X-Role": "admin"}}
+  ]
+}

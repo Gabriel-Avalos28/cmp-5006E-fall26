@@ -1,0 +1,101 @@
+{
+  "team": "Gabriel Avalos, Keoma Quiroga, David Bucheli",
+  "differencing_attack": {
+    "baseline": {
+      "cohort_size": 1,
+      "cohort_with_hiv": 1,
+      "inference": "p003 has HIV",
+      "attacker_accuracy": 1.0,
+      "queries_needed": 2
+    },
+    "hardened": {
+      "per_account_budget_eps": 1.0,
+      "global_budget_eps": 4.0,
+      "theoretical_max_accuracy": 0.731,
+      "guarantee_factor_e^eps": 2.718,
+      "measured": {
+        "1 query, eps=1.0": {
+          "P(guess hiv | has hiv)": 0.688,
+          "P(guess none | no hiv)": 0.721,
+          "attacker_accuracy": 0.704
+        },
+        "2 queries, eps=0.5": {
+          "P(guess hiv | has hiv)": 0.755,
+          "P(guess none | no hiv)": 0.499,
+          "attacker_accuracy": 0.627
+        },
+        "10 queries, eps=0.1": {
+          "P(guess hiv | has hiv)": 0.993,
+          "P(guess none | no hiv)": 0.011,
+          "attacker_accuracy": 0.502
+        }
+      },
+      "sybil_two_accounts_eps": 2.0,
+      "sybil_theoretical_max_accuracy": 0.881,
+      "global_cap_theoretical_max_accuracy": 0.982
+    }
+  },
+  "utility_cost": {
+    "true_counts": {
+      "{\"diagnosis\": \"diabetes\"}": 11,
+      "{\"diagnosis\": \"hypertension\"}": 6,
+      "{\"diagnosis\": \"asthma\"}": 5,
+      "{\"diagnosis\": \"hiv\"}": 3,
+      "{\"diagnosis\": \"depression\"}": 8,
+      "{\"zip\": \"170150\"}": 5,
+      "{\"zip\": \"170102\"}": 3,
+      "{\"zip\": \"090101\"}": 12,
+      "{\"yob_min\": 1945, \"yob_max\": 1970}": 14,
+      "{\"sex\": \"F\"}": 13
+    },
+    "mean_true_count": 8.0,
+    "by_epsilon": {
+      "0.05": {
+        "mean_abs_error": 13.34,
+        "queries_per_account_budget": 20,
+        "queries_until_global_budget": 80
+      },
+      "0.1": {
+        "mean_abs_error": 7.84,
+        "queries_per_account_budget": 10,
+        "queries_until_global_budget": 40
+      },
+      "0.5": {
+        "mean_abs_error": 1.92,
+        "queries_per_account_budget": 2,
+        "queries_until_global_budget": 8
+      },
+      "1.0": {
+        "mean_abs_error": 1.02,
+        "queries_per_account_budget": 1,
+        "queries_until_global_budget": 4
+      }
+    }
+  },
+  "abuse": {
+    "baseline": {
+      "50k_char_message": 200,
+      "burst_100_requests": {
+        "200": 100,
+        "429": 0
+      },
+      "token_guessing_40_attempts": {
+        "401": 40,
+        "429": 0
+      },
+      "200kb_body": 413
+    },
+    "hardened": {
+      "50k_char_message": 413,
+      "burst_100_requests": {
+        "200": 59,
+        "429": 41
+      },
+      "token_guessing_40_attempts": {
+        "401": 20,
+        "429": 20
+      },
+      "200kb_body": 413
+    }
+  }
+}
