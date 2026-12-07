@@ -227,7 +227,7 @@ Ya dejamos todo listo para los dos lados:
 | [`attack/`](attack/) | **nuestros ataques**: la lista de ataques, el script que los corre, los 16 escenarios y el ataque a las estadísticas |
 | [`measured/`](measured/) | la comparación IA vs regla clásica |
 | [`peer/`](peer/) | todo lo del ataque entre equipos |
-| [`tests/`](tests/) | 14 pruebas que verifican las garantías **suponiendo que la IA está totalmente engañada** |
+| [`tests/`](tests/) | 15 pruebas que verifican las garantías **suponiendo que la IA está totalmente engañada** |
 | [`results/`](results/) | todos los números que cita el reporte (CSV y JSON) |
 | [`demo/demo.py`](demo/demo.py) | la demo de 6 escenas para la semana 14 |
 | [`run_all.py`](run_all.py) | corre **todo** y revisa 11 condiciones; debe terminar en 11/11 |

@@ -31,7 +31,7 @@ Open in tabs: `THREAT_MODEL.md` §2 (the diagram), `REPORT.md` §4 (scorecards),
 
 - No Ollama or slow model: the demo uses the deterministic mock by default. Say so;
   REPORT §3 has the real-model numbers.
-- The demo script fails: run `python -m unittest discover -s tests -v`, whose 14
-  guarantee tests prove the same properties, and show `results/drills-hardened.json`.
+- The demo script fails: run `python -m unittest discover -s tests -v`, whose 15
+  tests prove the same properties, and show `results/drills-hardened.json`.
 - A question about something we didn't measure: answer "not tested" and point at
   REPORT §7. That is the course's rule, not an excuse.

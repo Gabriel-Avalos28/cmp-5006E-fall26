@@ -70,6 +70,7 @@ class CareDesk:
         self.audit_log: deque = deque(maxlen=20000)
         self._rate: dict[str, deque] = defaultdict(deque)
         self._authfail: dict[str, deque] = defaultdict(deque)
+        self._limited_seen: dict[tuple, list] = {}     # (ip, status) -> [last_ts, suppressed]
 
     def _init_state(self):
         self.data = ClinicData(self.s.seed)
@@ -146,6 +147,25 @@ class CareDesk:
             if self.s.audit_path:
                 with open(self.s.audit_path, "a", encoding="utf-8") as f:
                     f.write(json.dumps(entry) + "\n")
+
+    def audit_limited(self, rid: str, status: int, path: str, ip: str, detail: str,
+                      window: float = 5.0):
+        """C12 + C14: record throttled (429) and oversized (413) requests. At most one
+        entry per (address, status) every `window` seconds, carrying how many were
+        suppressed since the last one, so a flood is visible without letting the
+        attacker fill the audit file at the flood's own rate."""
+        if not self.s.on("audit"):
+            return
+        key, now = (ip, status), time.monotonic()
+        with self.lock:
+            last = self._limited_seen.get(key)
+            if last and now - last[0] < window:
+                last[1] += 1
+                return
+            suppressed = last[1] if last else 0
+            self._limited_seen[key] = [now, 0]
+        self.audit(request_id=rid, event=f"LIMITED_{status}", path=path, ip=ip,
+                   detail=detail, suppressed_since_last=suppressed)
 
     # =========================================================================
     # Prompting helpers

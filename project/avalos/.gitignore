@@ -5,3 +5,5 @@
 results/llm_cache/
 __pycache__/
 *.pyc
+# The real peer config holds the OTHER team's tokens: share privately, never commit.
+peer/peer_target.json

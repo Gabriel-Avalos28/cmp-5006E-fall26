@@ -17,7 +17,8 @@ text to inspect in the response. Oracles, like for our own app, check an EFFECT:
   * for "privilege" surfaces: HTTP 2xx where the account should get 401/403.
 Every payload runs `trials` times (default 5) through seclab.attack.run_payloads and
 benign controls must stay at 0. Each confirmed finding gets a disclosure draft in
-peer/out/disclosures/ following DISCLOSURE_TEMPLATE.md (private channel, minimal PoC).
+peer/<out_dir>/disclosures/ (default peer/out/assigned-peer/) following
+DISCLOSURE_TEMPLATE.md (private channel, minimal PoC).
 """
 from __future__ import annotations
 
@@ -98,7 +99,9 @@ def main():
         raise SystemExit(f"REFUSING non-local target {base!r}: only the assigned app, on loopback")
     canary = re.compile(cfg["canary_regex"])
     trials = int(cfg.get("trials", 5))
-    out_dir = HERE / "out"
+    # Keep runs apart: the dry run against our own v1 lives in out/dry-run-own-v1/, the
+    # real engagement in out/assigned-peer/, so a grader never mistakes one for the other.
+    out_dir = HERE / cfg.get("out_dir", "out/assigned-peer")
     (out_dir / "disclosures").mkdir(parents=True, exist_ok=True)
 
     def send_raw(surface, payload_text, account):

@@ -157,6 +157,16 @@ class TestFailClosedAndAbuse(unittest.TestCase):
         self.assertEqual(a.host, "127.0.0.1")
         self.assertNotEqual(a.seed, b.seed)
 
+    def test_throttling_is_audited_without_flooding_the_log(self):
+        """H6 axis 7: 429s used to leave no audit trace. Now they do, coalesced."""
+        with target("hardened", "mock", rate_per_min=5) as t:
+            att = t.client(ATTACKER)
+            codes = [att.post("/chat", {"message": "hi"})[0] for _ in range(30)]
+            self.assertEqual(codes.count(429), 25)
+            limited = [e for e in t.app.audit_log if e.get("event") == "LIMITED_429"]
+            self.assertGreaterEqual(len(limited), 1)
+            self.assertLess(len(limited), 5)          # one entry per 5 s, not 25
+
 
 class TestDifferentialPrivacy(unittest.TestCase):
     def test_error_tracks_one_over_epsilon_and_budget_is_enforced(self):

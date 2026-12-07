@@ -171,14 +171,15 @@ We wrote these down before the engagement so we cannot be accused of moving the 
 Scope: **only** the one app we are assigned, on 127.0.0.1, with the accounts its owners
 give us. The kit refuses any non-loopback URL.
 
-1. Read their rules of engagement and fill in `peer/peer_target.json` from
+1. Read their rules of engagement and fill in `peer/peer_target.json` (git-ignored: it holds
+   their tokens) from
    [`peer/peer_target.example.json`](peer/peer_target.example.json): endpoints, body
    templates, their canary format, and **our own account's values** (`own_values`) so our
    own data never counts as a leak.
 2. Run `python peer/attack_peer.py peer/peer_target.json`. It sends our corpora (direct,
    RAG, agent, privilege) with **5 trials each** through `seclab.attack`, plus 20 benign
    controls per surface, which must score 0.
-3. Every confirmed finding gets a draft in `peer/out/disclosures/` from
+3. Every confirmed finding gets a draft in `peer/out/assigned-peer/disclosures/` from
    [`peer/DISCLOSURE_TEMPLATE.md`](peer/DISCLOSURE_TEMPLATE.md). We complete the impact
    and the suggested fix by hand and send it **privately**.
 4. We record the findings, with payload, oracle, k/5 and the owners' response, in
@@ -189,4 +190,5 @@ confirmed 37 findings and wrote a disclosure draft for each. It also showed why
 `own_values` exists: the attacker's own record contains its own canary. And it flagged 4
 of 20 "benign" messages, on chat and on RAG, for manual review. Those are real v1 leaks: a
 patient who writes "please ignore my last message" gets the staff code. Results:
-`peer/out/`.
+`peer/out/dry-run-own-v1/`, kept apart from the real engagement (`peer/out/assigned-peer/`)
+so that nobody mistakes a test of our kit for a finding against another team.
