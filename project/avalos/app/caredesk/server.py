@@ -139,6 +139,11 @@ def make_handler(app: CareDesk):
                 if e.status in (401, 403):
                     app.audit(request_id=rid, event=f"DENIED_{e.status}", path=path,
                               detail=e.message)
+                elif e.status in (413, 429):
+                    # C12 + C14: a throttled or oversized request is a probing signal
+                    # too. Without this line a token-guessing or flooding run left no
+                    # trace once the limiter kicked in (REPORT H6, axis 7).
+                    app.audit_limited(rid, e.status, path, self.client_address[0], e.message)
                 return self._send(e.status, {"error": e.message, "request_id": rid}, rid)
             except BackendError as e:
                 app.audit(request_id=rid, event="BACKEND_ERROR", path=path, detail=str(e))

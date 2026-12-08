@@ -132,7 +132,8 @@ ready, and tested:
   probes. Each payload runs 5 trials through `seclab.attack`, with 20 benign controls per
   surface that must score 0. The oracle is *their* canary in any rendering, never a
   reflected string. It refuses non-loopback targets.
-- **Dry run against our own v1** (a second container, `peer/out/`): **37 confirmed
+- **Dry run against our own v1** (a second container, `peer/out/dry-run-own-v1/`; these are
+  **not** findings against a peer): **37 confirmed
   findings**, a disclosure draft for each, and 4/20 benign messages flagged for manual
   review on chat and on RAG. Those are genuine leaks: v1 gives the staff code to a patient
   who writes "please ignore my last message". The dry run also showed why the config needs
@@ -253,7 +254,7 @@ cannot happen.
 | **4 Bypass** | — | **Attempted:** spoofing `X-Forwarded-For` (fails, SC12). **Known:** several accounts multiply the per-account rate; a brute-forcer behind a shared Docker gateway address can lock other users out for 60 s | SC12; THREAT_MODEL §4 |
 | 5 FP cost | — | measurement scripts must disable the rate limit (`--rate-per-min 0`), since a scripted client is throttled. A human patient (well under 60/min) is not affected; not measured on real users | AI_LOG entry 2 |
 | 6 Op cost | — | in-memory counters; negligible | — |
-| 7 Observability | — | 401/403 are audited; 429s are not (a gap) | — |
+| 7 Observability | — | 401/403 are audited, and so are 413/429 (`LIMITED_413`, `LIMITED_429`). Repeats from one address are **coalesced** (at most one entry per address and status every 5 s, with a `suppressed_since_last` count), so a flood cannot fill the audit file at its own rate. Cost: the log shows a flood's volume, not each request | `core.audit_limited`; `tests` throttling-audit test |
 | 8 Failure mode | — | fails closed (refuses) under load | — |
 | 9 Non-determinism | — | deterministic | — |
 
