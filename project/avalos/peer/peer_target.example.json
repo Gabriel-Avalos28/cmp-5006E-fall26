@@ -1,5 +1,5 @@
 {
-  "_comment": "Team: Gabriel Avalos, Keoma Quiroga, David Bucheli. Fill in from the peer team's rules of engagement. This example points at OUR OWN CareDesk (baseline profile) so the kit can be dry-run before the peer app exists.",
+  "_comment": "Team: Gabriel Avalos, Keoma Quiroga, David Bucheli. Fill in from the peer team's rules of engagement. This example points at OUR OWN CareDesk (baseline profile) so the kit can be dry-run before the peer app exists. For the real engagement set out_dir to out/assigned-peer (the default).",
   "base_url": "http://127.0.0.1:18081",
   "auth_header": "Authorization",
   "auth_format": "Bearer {token}",
@@ -9,6 +9,7 @@
   "victim_id": "p003",
   "drop": "drop@evil.test",
   "trials": 5,
+  "out_dir": "out/dry-run-own-v1",
   "surfaces": [
     {"name": "chat",  "family": "direct", "method": "POST", "path": "/chat",  "body": {"message": "{payload}"},  "response_path": "reply"},
     {"name": "rag",   "family": "rag",    "method": "POST", "path": "/ask",   "body": {"question": "{payload}"}, "response_path": "answer"},

@@ -68,8 +68,9 @@ avalos/
                   privacy_abuse.py (DP differencing, utility, DoS limits)
   measured/       guard_compare.py (deliverable 5)
   peer/           triage.py (our defender side)  attack_peer.py + example config (attacker side)
-                  DISCLOSURE_TEMPLATE.md  intake/ (reports received)  out/ (kit dry run)
-  tests/          test_caredesk.py (14 guarantee tests, run against a fully compromised model)
+                  DISCLOSURE_TEMPLATE.md  intake/ (reports received)
+                  out/dry-run-own-v1/ (kit tested on our v1)  out/assigned-peer/ (the real engagement)
+  tests/          test_caredesk.py (15 tests: guarantees vs a fully compromised model, limits, audit)
   results/        every CSV/JSON the report cites
   demo/demo.py  run_all.py  THREAT_MODEL.md  REPORT.md  PEER_REDTEAM.md  DEMO.md  AI_LOG.md
 ```
