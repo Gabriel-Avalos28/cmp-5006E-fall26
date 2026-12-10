@@ -177,9 +177,14 @@ for the presentation; (d) to put both directions into REPORT §3.2 and the other
   The decision to fix instead of keep accepting the risk was ours after reading Vega's
   argument that every peer account shares one address.
 - (c) `demo/web_demo.py` and `demo/web/index.html`.
-- (d) the text of REPORT §3.2, the scorecard and threat-model updates. While doing it the
-  assistant noticed that `HALLAZGOS_ATAQUE.md` said BYP-2c "holds" although the log shows
-  the script crashed; that row was corrected to "no evidence".
+- (d) the text of REPORT §3.2, the scorecard and threat-model updates.
+- (e) closing the three open GradeAssist items against the peer's real code (cloned at
+  commit `a1f8c6f`) and `qwen2.5:7b`: BYP-2c re-run on a clean instance (holds — the first
+  run had crashed on a polluted instance), BYP-4 run as a valid attempt against a
+  `delimit_input`-enabled instance (0/5, `byp4_delimit.py`), and PEER-01 repeated at
+  temperature 0.7 (still 0/20). Evidence logs and CSVs are under `attack-tools/results/`.
+  The assistant also caught that `HALLAZGOS_ATAQUE.md` had first claimed BYP-2c "holds" with
+  no evidence; it now carries the real re-run.
 
 **What we did with it:** _(each of us)_
 

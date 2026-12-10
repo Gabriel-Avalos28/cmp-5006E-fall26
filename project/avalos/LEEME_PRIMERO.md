@@ -297,8 +297,9 @@ python attack/run_attacks.py --profile hardened --backend ollama --surfaces chat
    el libro en la mano y poner los números de página.
 3. **Enviar en privado los 5 reportes** a GradeAssist (están en
    `peer/out/assigned-peer/attack-tools/disclosures/`) y anotar la fecha en la tabla del
-   §3.2.1 del reporte. Si hay tiempo: repetir BYP-2c (el script se cayó), probar
-   `delimit_input` (BYP-4) y PEER-01 con temperatura 0.7.
+   §3.2.1 del reporte. (Las tres pruebas que faltaban ya se corrieron contra su código real
+   y el modelo `qwen2.5:7b`: BYP-2c resiste, BYP-4 `delimit_input` 0/5, y PEER-01 a
+   temperatura 0.7 sigue en 0/20.)
 4. **Entender el código.** Puede haber preguntas a libro cerrado. Lo mínimo es poder
    explicar la sección 4 de esta guía y la tabla de defensas.
 5. **Ensayar la presentación de 5 minutos** con [`DEMO.md`](DEMO.md): cada uno tiene su parte.

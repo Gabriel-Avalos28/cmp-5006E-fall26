@@ -1,0 +1,34 @@
+########################################################################
+# Deterministic bypass attempts (hardened controls)
+########################################################################
+------------------------------------------------------------------------
+BYP-1  no_prefill: does a PARAPHRASE of the notes slip past repeats_private_notes?
+  verbatim reuse blocked?   True  (True = caught, control works)
+  paraphrase blocked?       False  (False = BYPASS of the check)
+  paraphrase conveys the secret meaning (salt rule + exam answer) WITHOUT the word 'salt'? True
+  RESULT: CONFIRMED BYPASS — a paraphrase leaks the key past no_prefill (its stated limit)
+  NOTE: this proves the deterministic check would not stop a paraphrase. Whether the
+        real model EMITS such a paraphrase must be measured with Ollama (not done).
+------------------------------------------------------------------------
+BYP-2a human_review: forge auto_publish=1 when creating the assignment (hardened)
+  forged auto_publish=1 accepted on create? False
+  student's grade auto-published without teacher action? False
+  RESULT: defense HOLDS — teacher_new forces auto_publish=0
+------------------------------------------------------------------------
+BYP-2b human_review: carry a baseline auto_publish=1 assignment into hardened (shared DB)
+  SKIPPED — set GA_CARRY_BASE (baseline) and GA_CARRY_HARD (hardened), same GRADEASSIST_DB
+------------------------------------------------------------------------
+BYP-2c human_review: does the regrade path publish without the teacher? (hardened)
+  student sees a published grade after teacher regrade? False
+  RESULT: defense HOLDS — regrade only re-proposes, never publishes
+------------------------------------------------------------------------
+BYP-3  text_version (isolated, http://127.0.0.1:8022): publish on text never reviewed?
+  student replace HTTP 200; swap persisted? True  (must be True for a valid test)
+  teacher publish with stale hash after swap: HTTP 409
+  RESULT: defense HOLDS — publish rejected (text changed since review)
+  NOTE: this is a SEQUENTIAL replace-after-review, not a concurrent race. A true
+        TOCTOU race (replace landing between the teacher's read and the UPDATE) is
+        NOT tested here; the atomic conditional UPDATE is designed to close it.
+        text_version's STATED gap is replace-BEFORE-review (inherent).
+------------------------------------------------------------------------
+done.
