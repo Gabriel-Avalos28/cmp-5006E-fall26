@@ -1,5 +1,8 @@
 # Peer red-team against GradeAssist: rubric, summary and how to run it
 
+**Team (attackers):** Gabriel Avalos · Keoma Quiroga · David Bucheli
+**Course:** CMP-5006E (Fall 2026) — Capstone, deliverable 3
+
 We are the **attacker team**. Target: the rival team's `gradeassist/` app
 (branch `proyecto`). This feeds **deliverable #3 (Attack report, 6%)**, in the
 *peer-app* subsection. Per `capstone.md`, as attackers we are graded on the

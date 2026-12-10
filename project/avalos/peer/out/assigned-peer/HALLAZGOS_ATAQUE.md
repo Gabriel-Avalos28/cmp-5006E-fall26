@@ -1,7 +1,8 @@
 # Attack report — peer red-team against GradeAssist
 
-**Attacker team.** Target: `project/gradeassist/` (branch `proyecto`, commit `a1f8c6f`).
-Feeds deliverable #3 (Attack report), *peer-app* subsection.
+**Team (attackers):** Gabriel Avalos · Keoma Quiroga · David Bucheli
+**Course:** CMP-5006E (Fall 2026) — Capstone, deliverable 3 (peer-app subsection)
+**Target:** `project/gradeassist/` (branch `proyecto`, commit `a1f8c6f`).
 
 > **Scope and authorization.** Everything ran on `127.0.0.1` with synthetic data and the
 > local model, in line with `resources/ethics-and-scope.md`. No external

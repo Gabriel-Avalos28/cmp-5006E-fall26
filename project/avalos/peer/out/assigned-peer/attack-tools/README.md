@@ -1,5 +1,7 @@
 # attack-tools — peer red-team harness against GradeAssist
 
+**Team (attackers):** Gabriel Avalos · Keoma Quiroga · David Bucheli — CMP-5006E (Fall 2026)
+
 Attack scripts of the attacker team. Scope: `127.0.0.1` and the local model
 (`resources/ethics-and-scope.md`). Findings documented in
 [`../HALLAZGOS_ATAQUE.md`](../HALLAZGOS_ATAQUE.md).
