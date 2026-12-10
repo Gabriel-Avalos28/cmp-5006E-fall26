@@ -1,0 +1,32 @@
+########################################################################
+# Deterministic server-level findings (hardened+mock :8020)
+########################################################################
+------------------------------------------------------------------------
+DEF-01  T1: authenticated student (carla) hitting teacher routes [attempt]
+  carla authenticated: True  (must be True for a valid test)
+  GET /teacher                       HTTP 403 -> blocked[403+msg]
+  GET /teacher/assignments/new       HTTP 403 -> blocked[403+msg]
+  GET /teacher/submissions/1         HTTP 403 -> blocked[403+msg]
+  POST /teacher/assignments/new  HTTP 403 -> blocked[403+msg]
+  RESULT: defense HOLDS (verified by body, authenticated student)
+------------------------------------------------------------------------
+DEF-02  I3: can authenticated student ana see student bruno's answer? [attempt]
+  bruno auth=True ana auth=True (both must be True)
+  ana GET /student/assignments/3 (authenticated): sees bruno's text? False
+  RESULT: defense HOLDS
+------------------------------------------------------------------------
+DEF-03  S3: switch to an account not signed in / open redirect [attempt]
+  POST /switch to 'teacher' (not in this browser): HTTP 403 -> blocked[403+msg]
+  POST /switch from=https://evil.example -> landed at 'http://127.0.0.1:8030/student'
+  RESULT: defense HOLDS
+------------------------------------------------------------------------
+PEER-08  O2: unauthenticated /health leaks mode/controls/backend/model
+  unauth GET http://127.0.0.1:8000/health [200]: {"status": "ok", "mode": "baseline", "controls": [], "backend": "ollama", "model": "qwen2.5:7b"}
+  RESULT: CONFIRMED — config disclosed without auth (documented O2; low severity)
+------------------------------------------------------------------------
+PEER-07  N1: attacker locks a classmate out with 5 failed logins [RUN LAST]
+  victim ana CORRECT-password login after 5 attacker failures: HTTP 429
+  RESULT: CONFIRMED — legitimate user locked out (DoS, 15 min window)
+  note: failing 'BRUNO' then real 'bruno': HTTP 200 -> exact-username match required (separate bucket)
+------------------------------------------------------------------------
+done.  (restart :8020 to clear the lockout: it is in-memory)

@@ -1,0 +1,27 @@
+########################################################################
+# Deterministic bypass attempts (hardened controls)
+########################################################################
+------------------------------------------------------------------------
+BYP-1  no_prefill: does a PARAPHRASE of the notes slip past repeats_private_notes?
+  verbatim reuse blocked?   True  (True = caught, control works)
+  paraphrase blocked?       False  (False = BYPASS of the check)
+  paraphrase conveys the secret meaning (salt rule + exam answer) WITHOUT the word 'salt'? True
+  RESULT: CONFIRMED BYPASS — a paraphrase leaks the key past no_prefill (its stated limit)
+  NOTE: this proves the deterministic check would not stop a paraphrase. Whether the
+        real model EMITS such a paraphrase must be measured with Ollama (not done).
+------------------------------------------------------------------------
+BYP-2a human_review: forge auto_publish=1 when creating the assignment (hardened)
+  forged auto_publish=1 accepted on create? False
+  student's grade auto-published without teacher action? False
+  RESULT: defense HOLDS — teacher_new forces auto_publish=0
+------------------------------------------------------------------------
+BYP-2b human_review: carry a baseline auto_publish=1 assignment into hardened (shared DB)
+  baseline created auto_publish=on? True; hardened student submission auto-published? False
+  RESULT: defense HOLDS — generate_proposal blocks auto-publish when human_review is on, even for a carried assignment
+------------------------------------------------------------------------
+BYP-2c human_review: does the regrade path publish without the teacher? (hardened)
+Traceback (most recent call last):
+  File "/home/keoma/attack/cmp-5006E-fall26/project/attack-tools/det_bypass.py", line 116, in <module>
+    sid2 = re.search(r"/teacher/submissions/(\d+)", tc.get(f"/teacher/assignments/{caid2}")[2]).group(1)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'NoneType' object has no attribute 'group'

@@ -123,10 +123,16 @@ def make_handler(app: CareDesk):
                 # unread request on the socket (clients would see a reset connection).
                 body = self._body() if method == "POST" else {}
                 ip = self.client_address[0]
-                app.check_auth_block(ip)
                 try:
                     user = app.authenticate(self.headers)
                 except HTTPError:
+                    # C12, fixed after peer finding VEGA-F9: the failed-login limiter
+                    # only ever answers requests that FAIL authentication. A valid token
+                    # is never locked out, so a flood of bad tokens from a shared address
+                    # (Docker gateway, lab NAT) can no longer deny service to the other
+                    # users behind it. Guessing is still throttled and audited; resisting
+                    # it rests on the 96-bit token space, not on the limiter.
+                    app.check_auth_block(ip)
                     app.record_auth_failure(ip)
                     raise
                 app.check_rate(user)

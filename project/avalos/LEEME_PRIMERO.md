@@ -215,6 +215,23 @@ Ya dejamos todo listo para los dos lados:
 | **Atacar** | un script que ataca la app del otro equipo cuando se llena su configuración (lo probamos contra nuestra propia v1) | [`peer/attack_peer.py`](peer/attack_peer.py) |
 | | una plantilla para reportarles lo que encontremos | [`peer/DISCLOSURE_TEMPLATE.md`](peer/DISCLOSURE_TEMPLATE.md) |
 
+### Qué pasó de verdad
+
+- **Nosotros atacamos GradeAssist** (la app del equipo de Vega, que pone notas con IA).
+  El ataque principal, engañar a la IA para subir la nota, **no funcionó: 0 de 20**.
+  Sí encontramos 3 debilidades reales (una cita "plantada" que pasa la validación,
+  bloquear la cuenta de un compañero con contraseñas falsas, y una página `/health` que
+  muestra la configuración). Todo está en
+  [`peer/out/assigned-peer/HALLAZGOS_ATAQUE.md`](peer/out/assigned-peer/HALLAZGOS_ATAQUE.md),
+  con 5 borradores de reporte privado listos (**todavía sin enviar**).
+- **El equipo de Vega nos atacó a nosotros**: 125 intentos contra v2 y **solo 1 funcionó**.
+  Era un riesgo que ya habíamos admitido por escrito: si alguien manda muchas llaves falsas
+  desde una dirección, también bloqueaba a los usuarios legítimos de esa misma dirección.
+  Lo repetimos (5 de 5), **lo arreglamos** (ahora el bloqueo solo afecta a quien falla al
+  entrar) y lo volvimos a probar: **0 de 5**. Su reporte está en
+  [`peer/intake/vega/`](peer/intake/vega/) y nuestra respuesta en el §3.2.2 del
+  [`REPORT.md`](REPORT.md).
+
 ---
 
 ## 9. Las carpetas del proyecto
@@ -229,7 +246,7 @@ Ya dejamos todo listo para los dos lados:
 | [`peer/`](peer/) | todo lo del ataque entre equipos |
 | [`tests/`](tests/) | 15 pruebas que verifican las garantías **suponiendo que la IA está totalmente engañada** |
 | [`results/`](results/) | todos los números que cita el reporte (CSV y JSON) |
-| [`demo/demo.py`](demo/demo.py) | la demo de 6 escenas para la semana 14 |
+| [`demo/web_demo.py`](demo/web_demo.py) · [`demo/demo.py`](demo/demo.py) | la demo de 6 escenas: versión visual en el navegador (v1 y v2 lado a lado) y versión de consola |
 | [`run_all.py`](run_all.py) | corre **todo** y revisa 11 condiciones; debe terminar en 11/11 |
 
 ### Los documentos (en inglés, porque se entregan así)
@@ -240,7 +257,7 @@ Ya dejamos todo listo para los dos lados:
 | [`THREAT_MODEL.md`](THREAT_MODEL.md) | el modelo de amenazas: diagrama, fronteras de confianza, tabla STRIDE de 16 filas | 2 |
 | [`REPORT.md`](REPORT.md) | el reporte completo: ataques, defensas con *scorecards* antes/después, IA vs regla, ética, honestidad | 3, 4, 5, 6 |
 | [`PEER_REDTEAM.md`](PEER_REDTEAM.md) | todo lo del ataque entre equipos | 3 |
-| [`DEMO.md`](DEMO.md) | el guion de la demo de 10 minutos, minuto a minuto y quién habla | 7 |
+| [`DEMO.md`](DEMO.md) | el plan de la presentación de 5 minutos y quién habla | 7 |
 | [`AI_LOG.md`](AI_LOG.md) | el registro obligatorio de cómo usamos IA | requerido |
 
 ---
@@ -253,7 +270,8 @@ Necesitan Python 3.9 o más. La app no usa librerías externas.
 cd project/avalos
 
 python run_all.py              # corre todo (unos 2 minutos). Debe decir 11/11.
-python demo/demo.py --pause    # la demo, escena por escena
+python demo/web_demo.py        # la demo visual en http://127.0.0.1:8765 (teclas 1-6, A = todas)
+python demo/demo.py --pause    # la demo en consola, escena por escena
 python app/run.py              # la app v2 en http://127.0.0.1:8080
 ```
 
@@ -277,12 +295,13 @@ python attack/run_attacks.py --profile hardened --backend ollama --surfaces chat
    es lo que cada uno revisó y entendió.
 2. **Revisar los datos del libro de Perlroth** en el §6 del [`REPORT.md`](REPORT.md) con
    el libro en la mano y poner los números de página.
-3. **Preguntar al profesor** qué equipo nos ataca y a cuál atacamos. Hasta entonces, el
-   §3.2 del reporte y la tabla de hallazgos recibidos están vacíos a propósito (no
-   inventamos resultados).
+3. **Enviar en privado los 5 reportes** a GradeAssist (están en
+   `peer/out/assigned-peer/attack-tools/disclosures/`) y anotar la fecha en la tabla del
+   §3.2.1 del reporte. Si hay tiempo: repetir BYP-2c (el script se cayó), probar
+   `delimit_input` (BYP-4) y PEER-01 con temperatura 0.7.
 4. **Entender el código.** Puede haber preguntas a libro cerrado. Lo mínimo es poder
    explicar la sección 4 de esta guía y la tabla de defensas.
-5. **Ensayar la demo** con [`DEMO.md`](DEMO.md): cada uno tiene sus minutos asignados.
+5. **Ensayar la presentación de 5 minutos** con [`DEMO.md`](DEMO.md): cada uno tiene su parte.
 6. **Cada uno abre su propio PR** con su carpeta, como en los deberes.
 
 ---

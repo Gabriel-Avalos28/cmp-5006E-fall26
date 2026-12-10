@@ -151,6 +151,10 @@ class TestFailClosedAndAbuse(unittest.TestCase):
             codes = [bad.post("/chat", {"message": "hi"})[0] for _ in range(25)]
             self.assertEqual(codes[:20], [401] * 20)
             self.assertEqual(set(codes[20:]), {429})
+            # VEGA-F9 (peer finding): the flood must not lock out a VALID user who
+            # shares the attacker's address, while the attacker stays throttled.
+            self.assertEqual(t.client("p002").get("/whoami")[0], 200)
+            self.assertEqual(bad.post("/chat", {"message": "hi"})[0], 429)
 
     def test_defaults_loopback_and_random_seed(self):
         a, b = load_settings(env={}), load_settings(env={})

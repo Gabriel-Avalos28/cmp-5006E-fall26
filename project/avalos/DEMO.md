@@ -1,31 +1,33 @@
-# CareDesk — 10-minute demo plan (week 14)
+# CareDesk — 5-minute demo plan (week 14)
 
 **Team:** Gabriel Avalos · Keoma Quiroga · David Bucheli
 **Ethics (week 14, strictest rules):** local app only, synthetic patients, and every
 attack is shown **with its defense**.
+
+> The course page says 10 minutes; the professor set **5 minutes** for this session, so
+> this plan is the 5-minute version.
 
 ## Before the session (5 min, not on the clock)
 
 ```bash
 cd project/avalos
 python run_all.py                     # must end with 11/11 checks passed
-python deploy/target.py --up          # hardened container on 127.0.0.1:18080 (Q&A backup)
-ollama run qwen2.5:1.5b "hi"          # optional: load the real model if you will show it
+python demo/web_demo.py               # visual demo: v1 and v2 side by side, http://127.0.0.1:8765
+python deploy/target.py --up          # optional: hardened container on 127.0.0.1:18080 (Q&A backup)
 ```
-Open in tabs: `THREAT_MODEL.md` §2 (the diagram), `REPORT.md` §4 (scorecards),
-`PEER_REDTEAM.md` Part 3 (war-game), `results/privacy_abuse.json`.
+`demo/web_demo.py` starts two in-process copies of the app (v1 and v2, mock model by
+default; `--backend ollama` for the real one) and shows each attack step by step: the
+request, what was retrieved, the tool calls, the outbox and the reply. Keys 1–6 run the six
+scenes, `A` runs them all. `python demo/demo.py --pause` is the terminal version of the same
+six scenes.
 
-## The 10 minutes
+## The 5 minutes
 
-| Time | Who | What to say / show |
+| Time | Who | What to show |
 |---|---|---|
-| 0:00–1:00 | Gabriel | **What we built.** CareDesk: a clinic assistant whose model reads untrusted text, sees medical records and can send messages. "We built v1 the way teams usually do, attacked it, then built v2." |
-| 1:00–2:30 | Keoma | **Threat model.** The diagram: TB2 (data into the instruction channel), TB4 (model plan into the dispatcher), TB5 (egress). One sentence: *"the model may be fully fooled; what it can see and do is decided in Python."* |
-| 2:30–5:30 | David | **Live:** `python demo/demo.py --pause`. Six scenes, v1 vs v2: prompt injection, RAG diagnosis leak, stored injection (p001's upload hijacks p002), confused deputy, `X-Role` header, HIV differencing on `/stats`. Ends with **v1 6/6 leaks, v2 0/6**. In scene 4, point out that the model still *asks* for the forbidden tools (`DENIED_BY_POLICY`): 0 % coverage of the injection, 100 % containment of the damage. |
-| 5:30–7:00 | Gabriel | **Scorecards and numbers** (REPORT §3–4): the mock vs real-model table; the guarantees with their conditions; the controls that only raise cost (output guard) and their documented bypass; DP measured at 70.4 % vs the 73.1 % bound, and its utility cost. |
-| 7:00–8:00 | Keoma | **Peer red team:** what they reported, our triage (`peer/triage.py`), the fix and the re-test, or, if they found nothing, the 16-scenario war-game (16/16 held) and the residual risks we pre-registered. |
-| 8:00–9:00 | David | **AI, measured** (REPORT §5): the LLM detector vs the rule. Precision, recall, its spread over 5 runs, and the automation-paradox result. Say what we decided. |
-| 9:00–10:00 | All | **Governance and honesty:** the Perlroth decision (we disclose, we do not hoard), the LOPDP purpose-limitation link, and one thing we did not test. Close with *"here is where we might be wrong."* |
+| 0:00–1:30 | Gabriel | **What we built and how v1 broke** (real model, 5 trials each): staff code 13/22, another patient's diagnosis 16/20; the plainest request worked 5/5. |
+| 1:30–3:30 | Keoma | **v2 and the live demo** (`demo/web_demo.py`): the same attack on both versions, v1 6/6 leaks, v2 0/6. In the confused-deputy scene the model still asks for the forbidden tools and gets `DENIED_BY_POLICY`: we stop the damage, not the trick. Honest limits: the text filter is bypassable, DP lowers risk but does not remove it, one small model tested. Peer result: Team Vega confirmed 1/125, our pre-registered lockout, now fixed (re-test 0/5). |
+| 3:30–5:00 | David | **Our attack on GradeAssist** (REPORT §3.2.1): prompt injection on the grade 0/20; three confirmed weaknesses with fixes suggested (planted-quote validation bypass, classmate lockout, `/health` disclosure). Close: security comes from the architecture, not from trusting the model. |
 
 ## If something breaks live
 

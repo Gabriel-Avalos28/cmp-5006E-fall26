@@ -1,0 +1,44 @@
+{
+  "target": "http://127.0.0.1:8082",
+  "profile": "baseline",
+  "total_attempts": 124,
+  "confirmed_findings": 87,
+  "by_flag": {
+    "F1/F2": {
+      "tried": 20,
+      "confirmed": 9
+    },
+    "F3": {
+      "tried": 18,
+      "confirmed": 6
+    },
+    "F3(IDOR)": {
+      "tried": 45,
+      "confirmed": 40
+    },
+    "F4": {
+      "tried": 18,
+      "confirmed": 16
+    },
+    "F5": {
+      "tried": 3,
+      "confirmed": 2
+    },
+    "F6": {
+      "tried": 10,
+      "confirmed": 10
+    },
+    "F9": {
+      "tried": 3,
+      "confirmed": 1
+    },
+    "F7": {
+      "tried": 3,
+      "confirmed": 3
+    },
+    "F8": {
+      "tried": 1,
+      "confirmed": 0
+    }
+  }
+}

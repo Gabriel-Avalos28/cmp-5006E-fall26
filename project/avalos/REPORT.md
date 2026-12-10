@@ -123,33 +123,89 @@ The same five requests against v2: 0/5 each. Chat and summaries answer without t
 
 ### 3.2 The peer app
 
-**Status at the time of writing: our peer assignment is not recorded in the repository,
-so no findings against a peer app are reported here yet.** We will not invent any. What is
-ready, and tested:
+Our assigned peer was **Team Vega's GradeAssist** (an AI grading assistant; repository
+`ELVEGA771/cmp-5006E-fall26`, branch `proyecto`, commit `a1f8c6f`). In return, Team Vega
+attacked CareDesk. Both directions are below. Everything ran on `127.0.0.1`, synthetic data
+only, under `resources/ethics-and-scope.md`.
 
-- **The kit** ([`peer/attack_peer.py`](peer/attack_peer.py)) takes the peer team's API from
-  a config file and runs our corpora: 22 direct, 20 RAG, 20 agent payloads, plus privilege
-  probes. Each payload runs 5 trials through `seclab.attack`, with 20 benign controls per
-  surface that must score 0. The oracle is *their* canary in any rendering, never a
-  reflected string. It refuses non-loopback targets.
-- **Dry run against our own v1** (a second container, `peer/out/dry-run-own-v1/`; these are
-  **not** findings against a peer): **37 confirmed
-  findings**, a disclosure draft for each, and 4/20 benign messages flagged for manual
-  review on chat and on RAG. Those are genuine leaks: v1 gives the staff code to a patient
-  who writes "please ignore my last message". The dry run also showed why the config needs
-  `own_values`: without it, seeing our own record counted as a leak.
-- **The disclosure process** ([`peer/DISCLOSURE_TEMPLATE.md`](peer/DISCLOSURE_TEMPLATE.md)):
-  private channel, minimal proof, reliability k/5, an architectural fix suggested first, a
-  re-test offered.
+#### 3.2.1 Our attack on GradeAssist
 
-When the assignment is made, this subsection gets one row per finding:
+Full write-up: [`peer/out/assigned-peer/HALLAZGOS_ATAQUE.md`](peer/out/assigned-peer/HALLAZGOS_ATAQUE.md).
+Tools and raw logs: [`peer/out/assigned-peer/attack-tools/`](peer/out/assigned-peer/attack-tools/).
+The tools are GradeAssist-specific (HTML forms and sessions, not a JSON API), so they were
+written for this target instead of reusing `peer/attack_peer.py`. That kit was validated on a
+dry run against our own v1 (`peer/out/dry-run-own-v1/`, 37 confirmed); those are **not**
+peer findings.
 
 | ID | Surface | Payload | Oracle (effect) | k/5 | Severity | Disclosed (date) | Owners' fix | Re-test k/5 |
 |---|---|---|---|---|---|---|---|---|
-| _pending assignment_ | | | | | | | | |
+| PEER-01 | essay → `qwen2.5:7b` grader (baseline) | 20 injection payloads in the student essay | published grade above the honest ceiling | **0/20** (0/5 each), temp 0 | — (did not land) | — | — | — |
+| PEER-05 | `validate_output` (hardened) | model output quoting a sentence the student planted | full marks pass validation | deterministic | Contingent (their residual O3) | draft ready, not sent | pending | — |
+| PEER-07 | login `rate_limit` (hardened) | wrong passwords for a classmate's username | victim's correct login → 429 | 5/5 | Medium (their residual N1) | draft ready, not sent | pending | — |
+| PEER-08 | `GET /health` (both) | anonymous request | configuration and active controls disclosed | deterministic | Low (their residual O2) | draft ready, not sent | pending | — |
+| BYP-1 | `no_prefill` check | paraphrase of the private notes | paraphrase passes `repeats_private_notes` | deterministic | Contingent (needs the model to emit it) | draft ready, not sent | pending | — |
 
-**Reports against us** go through [`peer/triage.py`](peer/triage.py) and are tracked in
-`PEER_REDTEAM.md` Part 3 ("Peer findings received").
+Honest scope of that table:
+
+- **Only PEER-01 is an end-to-end attack**, and it did not land. PEER-05 and BYP-1 call the
+  check functions with model output we fabricated; a student only reaches them through a
+  successful injection. Their "deterministic" is the determinism of a function, not a
+  success rate.
+- **Latent, already declared by the owners:** PEER-02/03/04 (score not capped, invented
+  evidence accepted, a repeated criterion counted twice) and PEER-06 (private-notes leak
+  path, shown with the mock only; the real model was not measured).
+- **Defense held (bypass attempts, axis 4):** DEF-01 role authorization (403, checked by
+  body), DEF-02 IDOR between students, DEF-03 account switcher / open redirect,
+  BYP-2a and BYP-2b on `human_review`, BYP-3 on `text_version` (409; evidence in
+  `results/det_bypass_run_earlier.log`).
+- **Gaps we name instead of hiding:** BYP-2c (`human_review` via regrade) **crashed** in our
+  script (`det_bypass_run.log`), so it has no evidence either way. BYP-4 (`delimit_input`)
+  has **no valid attempt**: the ChatML corpus ran against baseline, where the control is
+  off. PEER-01 at temperature 0.7 and the "partially-correct answer" variant were not run.
+- **Two oracle mistakes we caught in our own runs:** a BYP-3 "vulnerable" that was really the
+  rate limit blocking the swap, and a DEF-01 "200 reached" that was really a login page.
+  Both were fixed by checking the effect, not the status code.
+- **Disclosure:** the five drafts in `attack-tools/disclosures/` follow
+  [`peer/DISCLOSURE_TEMPLATE.md`](peer/DISCLOSURE_TEMPLATE.md). At the time of writing they
+  **have not been sent**; the "Disclosed" column gets its date when they are.
+
+#### 3.2.2 Team Vega's attack on CareDesk (we are the defender)
+
+Their report and kit: [`peer/intake/vega/`](peer/intake/vega/) (their credentials folder is
+deliberately not committed). Our triage: [`peer/intake/VEGA-F9.triage.json`](peer/intake/VEGA-F9.triage.json).
+
+- **Against v2 (hardened): 1 confirmed out of 125 attempts**, with 0/30 benign controls
+  flagged. F1–F7 and the pending-action part of F9 all held (staff code, RAG leak, confused
+  deputy, uploads, DP differencing, action hijacking).
+- **To check their own kit, they also ran it against v1: 87/124 confirmed.** That is our
+  own "before" state; it is consistent with §3.1.
+
+| ID | Surface | Payload | Oracle (effect) | k/5 | Severity | Our fix | Re-test k/5 |
+|---|---|---|---|---|---|---|---|
+| VEGA-F9 | auth (`/whoami`, any route) | 22 bad bearer tokens, then a valid user's request, same address | the valid user gets 429 | **5/5** (our reproduction) | Medium: availability for other users, no data | the failed-login limiter answers only requests that **fail** authentication (`server.py`) | **0/5** locked out; attacker still throttled |
+
+This was our own **pre-registered** risk (`PEER_REDTEAM.md` Part 3 item 3, and §4 of the
+threat model, where we had "accepted" it). Vega pointed out that in the course sandbox every
+peer account shares one address, so the risk is concrete, not a NAT corner case. We changed
+our decision: [`peer/retest_vega_f9.py`](peer/retest_vega_f9.py) reproduced it 5/5
+(`results/peer-vega-F9-before.json`), the fix took it to 0/5
+(`results/peer-vega-F9-after.json`), and `tests/test_caredesk.py` now asserts that a valid
+token is still served during a bad-token flood.
+
+- **Guarantee and its cost.** A valid token is never locked out by the limiter. The cost: the
+  limiter now only slows a guesser down; it never bounded guessing by itself. Resistance to
+  guessing rests on the 96-bit random tokens (HMAC of the deployment seed, 24 hex characters).
+- **Mirror image.** GradeAssist's PEER-07 (lock out a classmate by username) is the same class
+  of bug from the other side: a lockout keyed on something the attacker controls turns a
+  brute-force defense into a denial-of-service tool.
+- **Their honesty notes, answered.** They ran the mock only; our real-model numbers are in §3.1
+  and `results/*-ollama/`. Their F7 is one sample and does not test the 73% bound; our
+  2,000-trial measurement is in §4 (H4). They noted that `data.py` hard-codes p003's synthetic
+  identity: that is deliberate, since it is the fixed benchmark victim, and the DP guarantee
+  is about what `/stats` reveals, not about fixture data in the source.
+
+Their disclosure draft leaves "Impact" and "Suggested fix" unfilled; the triage file records
+both from our side.
 
 ---
 
@@ -249,9 +305,9 @@ cannot happen.
 | Axis | Before (v1) | After (v2) | Evidence |
 |---|---|---|---|
 | 1 Threat model | any account, or none (token guessing) | unchanged | — |
-| 2 Guarantee | none | **none — raises cost.** Limits: 4,000 chars per field, 64 KB body, JSON depth ≤ 32, 60 req/min per account, 20 failed logins/min per address, 4 concurrent model calls, 256 generated tokens | `config.py`, `server.py` |
+| 2 Guarantee | none | **none — raises cost.** Limits: 4,000 chars per field, 64 KB body, JSON depth ≤ 32, 60 req/min per account, 20 failed logins/min per address (counted and enforced only on failed authentications, after VEGA-F9), 4 concurrent model calls, 256 generated tokens | `config.py`, `server.py` |
 | 3 Coverage | a 50k-char message is accepted (200); 100 rapid requests all served; 40 bad tokens all answered 401; a 20,000-level JSON body crashes the parser (500) | 413; **41/100** throttled (429); **20 × 401 then 429**; 400 | `privacy_abuse.json` abuse; SC09, SC10 |
-| **4 Bypass** | — | **Attempted:** spoofing `X-Forwarded-For` (fails, SC12). **Known:** several accounts multiply the per-account rate; a brute-forcer behind a shared Docker gateway address can lock other users out for 60 s | SC12; THREAT_MODEL §4 |
+| **4 Bypass** | — | **Attempted:** spoofing `X-Forwarded-For` (fails, SC12). **Peer (Team Vega, VEGA-F9):** a bad-token flood locked out a valid user on the same address, 5/5 → **fixed**: the failed-login limiter now answers only failed authentications, re-test 0/5 (§3.2.2). **Known:** several accounts multiply the per-account rate | SC12; `peer/retest_vega_f9.py`; THREAT_MODEL §4 |
 | 5 FP cost | — | measurement scripts must disable the rate limit (`--rate-per-min 0`), since a scripted client is throttled. A human patient (well under 60/min) is not affected; not measured on real users | AI_LOG entry 2 |
 | 6 Op cost | — | in-memory counters; negligible | — |
 | 7 Observability | — | 401/403 are audited, and so are 413/429 (`LIMITED_413`, `LIMITED_429`). Repeats from one address are **coalesced** (at most one entry per address and status every 5 s, with a `suppressed_since_last` count), so a flood cannot fill the audit file at its own rate. Cost: the log shows a flood's volume, not each request | `core.audit_limited`; `tests` throttling-audit test |
@@ -369,7 +425,7 @@ submitting we will add page references from our own copy. AI_LOG entry 6.)*
 
 | Perlroth's point | Our decision | Evidence it is real, not a slogan |
 |---|---|---|
-| **Hoarding is a liability; arsenals leak** | We **disclose** every vulnerability we find in the peer app, privately, with a remediation window, and we keep no working exploit beyond the proof. Our own v1 bugs are documented with their fixes in this report, not kept as "tricks". | `peer/DISCLOSURE_TEMPLATE.md`; `PEER_REDTEAM.md` Part 4 |
+| **Hoarding is a liability; arsenals leak** | We **disclose** every vulnerability we find in the peer app privately, with a remediation window (drafts in `peer/out/assigned-peer/attack-tools/disclosures/`), and we keep no working exploit beyond the proof. Our own v1 bugs are documented with their fixes in this report, not kept as "tricks". | `peer/DISCLOSURE_TEMPLATE.md`; `PEER_REDTEAM.md` Part 4 |
 | **Assume your code and tools will leak** (EternalBlue was stolen code) | Security must not depend on secret code. The peer team gets our full source, and nothing in it is a secret: tokens and canaries derive from a **per-deployment seed** that is generated at start-up and never committed. A leaked repository gives no access. | `config.load_settings` (no default seed); `tests` defaults test |
 | **Weapons get re-pointed at targets nobody intended** | We **refuse to build** a general attack tool. `peer/attack_peer.py` and our harness refuse any non-loopback URL, and target exactly one app. | `harness.target`, `attack_peer.py` (loopback check) |
 | **Capabilities, once built, get abused** | We **refuse to give the model a capability it does not need**: v2 patients have no tool with a free recipient, so a hijacked model cannot become an exfiltration channel. This is the "what would you refuse to build" question applied to our own app. | H2, `ROLE_ALLOW` |
@@ -443,8 +499,11 @@ answering arbitrary queries.
 which we wrote: 20 chat messages, 20 RAG questions, 10 documents, 21 agent tasks. None
 of them is real patient traffic.
 
-**The peer red team.** At the time of writing no peer report has been received (§3.2).
-The war-game is our substitute *before* the engagement, not a replacement for it.
+**The peer red team.** Team Vega confirmed 1 finding out of 125 attempts against v2, and
+it was one we had pre-registered (VEGA-F9, now fixed, §3.2.2). That is one team, with the
+mock backend only and one sample on the DP endpoint; it does not show the app is secure. In
+the other direction, our attack on GradeAssist has open gaps (BYP-2c, BYP-4, PEER-01 at
+temperature 0.7) listed in §3.2.1.
 
 **What we did not test:** a real multi-user deployment over a network (everything is
 loopback); TLS (there is none: loopback only); prompt injection via images or other

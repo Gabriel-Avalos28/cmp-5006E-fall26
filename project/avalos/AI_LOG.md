@@ -157,3 +157,33 @@ against our copy of the book** and add page numbers.
 - Gabriel Avalos: _(fill in)_
 - Keoma Quiroga: _(fill in)_
 - David Bucheli: _(fill in)_
+
+## Entry 7 — Peer red team: attacking GradeAssist, and answering Team Vega
+
+**Tool:** Claude Code (Anthropic; Claude Opus 5.5)
+
+**What I asked:** (a) tools and payloads to attack GradeAssist; (b) to triage Team Vega's
+report against CareDesk, reproduce its one finding, fix it and re-test; (c) a visual demo
+for the presentation; (d) to put both directions into REPORT §3.2 and the other documents.
+
+**What I got:**
+- (a) `peer/out/assigned-peer/attack-tools/` (`ga.py`, `attack_ai1.py`, `diag_ai1.py`,
+  `det_grader.py`, `det_server.py`, `det_bypass.py`), the 20 injection payloads and the
+  write-up `HALLAZGOS_ATAQUE.md`. The write-up's own "AI usage" section says so. Two oracle
+  mistakes in the first runs (BYP-3 and DEF-01) were caught by checking the effect, and
+  are documented there.
+- (b) `peer/retest_vega_f9.py`, the two-line fix in `app/caredesk/server.py`, the
+  regression assertions in `tests/test_caredesk.py`, and `peer/intake/VEGA-F9*.json`.
+  The decision to fix instead of keep accepting the risk was ours after reading Vega's
+  argument that every peer account shares one address.
+- (c) `demo/web_demo.py` and `demo/web/index.html`.
+- (d) the text of REPORT §3.2, the scorecard and threat-model updates. While doing it the
+  assistant noticed that `HALLAZGOS_ATAQUE.md` said BYP-2c "holds" although the log shows
+  the script crashed; that row was corrected to "no evidence".
+
+**What we did with it:** _(each of us)_
+
+**Did I understand it?**
+- Gabriel Avalos: _(fill in)_
+- Keoma Quiroga: _(fill in)_
+- David Bucheli: _(fill in)_

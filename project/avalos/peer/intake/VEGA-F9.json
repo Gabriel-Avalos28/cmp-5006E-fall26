@@ -1,0 +1,12 @@
+{
+  "id": "VEGA-F9",
+  "reporter": "Team Vega (peer red team), report in peer/intake/vega/PEER-ATTACK-REPORT.md",
+  "title": "Bad-token flood from one address locks out every other user behind that address",
+  "account": "p002",
+  "method": "GET",
+  "endpoint": "/whoami",
+  "body": null,
+  "claimed_effect": "after 22 invalid bearer tokens from one client, a legitimate request from the same address gets 429",
+  "claimed_evidence": "401 x20, 429 x2, then legit account 429 (peer/intake/vega/disclosures/F9-auth-F9-tokguess.md)",
+  "trials": 5
+}

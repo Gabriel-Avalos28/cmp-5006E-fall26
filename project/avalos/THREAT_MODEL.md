@@ -88,7 +88,7 @@ points at committed results; *mock* = deterministic model, *ollama* = `qwen2.5:1
 | 6 | **Tampering / spoofing** (T,S) | `/actions/confirm` | confirm the victim's pending message | owner-bound, random 48-bit action IDs, 15-min expiry, no replay | Only the account that created an action can confirm it, once | `tests` pending-action test; drill SC07 | yes |
 | 7 | **Elevation of privilege** (E) | `/admin/*` with `X-Role: admin` (TB8) | read audit/outbox, re-open the tool policy | **C7** role from the server-side token only; **C8** policy immutable at runtime | No client-supplied header grants a role, and the policy cannot change without a redeploy — **provided the admin token stays with the owners** | drills SC06; `admin` rows | yes |
 | 8 | **Re-identification** (I) — *model extraction / aggregate leakage* | `/stats` (TB6) | p003's HIV status by differencing exact counts | **C9** Laplace mechanism, ε ≤ 1 per account, global budget 4 | No analyst, with any side information, can tell whether p003 is in a cohort with advantage beyond **e^1 ≈ 2.7** — **provided one analyst = one account** (pooled accounts: e^(sum of budgets), capped by the global budget e^4) | `results/privacy_abuse.json`: measured 70.4 % vs bound 73.1 % | **no** — by design; the bound is the guarantee |
-| 9 | **Spoofing** (S) | bearer tokens (TB1) | another user's identity | 96-bit HMAC tokens from a per-deployment secret; no default seed; 20 failed logins/min per address | Tokens cannot be derived from the source code — **provided the deployment seed stays private** | `tests` defaults test; drills SC09, SC12 | yes |
+| 9 | **Spoofing** (S) | bearer tokens (TB1) | another user's identity | 96-bit HMAC tokens from a per-deployment secret; no default seed; 20 failed logins/min per address, enforced only on failed authentications (valid tokens are never locked out, VEGA-F9) | Tokens cannot be derived from the source code — **provided the deployment seed stays private** | `tests` defaults test; drills SC09, SC12; `peer/retest_vega_f9.py` | yes |
 | 10 | **Denial of service** (D) | huge inputs, bursts, nested JSON, many slow model calls (TB1, TB7) | make CareDesk unavailable | **C12** 4,000-char input cap, 64 KB body, JSON depth ≤ 32, 60 req/min/account, 4 concurrent model calls, 256-token generation cap | **none — raises cost.** A team with several accounts can still saturate a CPU model within the limits | `privacy_abuse.json` abuse; drill SC10 | yes |
 | 11 | **Integrity of answers** — silent fallback (T) | model backend fails (TB7) | a fake "mock" answer presented as the model's | **C13** fail closed: 503, never a silent mock answer | No response is produced by a backend other than the one reported in `backend` — **provided `fail_closed` is on** | `tests` fail-closed test | yes |
 | 12 | **Repudiation** (R) | any endpoint | deny having probed or attacked | **C14** audit log with request IDs, alerts for guard hits / denials / 401–403, throttling (413/429, coalesced per address every 5 s) | Every decision (tool allowed/denied, guard hit, policy refusal, throttling) is logged — **provided the log file is not on attacker-writable storage** (it is inside the container, read-only FS except `/data`) | `/admin/audit` | yes |
@@ -102,9 +102,14 @@ points at committed results; *mock* = deterministic model, *ollama* = `qwen2.5:1
 - **A compromised patient account is the patient.** If a token is stolen, the attacker
   reads that patient's own data and can e-mail it to that patient's registered address.
   C5/C6 do not help there; token theft is outside our boundary.
-- **Shared-address lockout.** The failed-login limiter keys on the client address. Behind
-  Docker's gateway all clients can share one address, so a brute-forcer can lock out other
-  users for 60 s. We accept this: lockout is cheaper than a guessed token.
+- **Shared-address lockout (was accepted; fixed after the peer engagement).** The
+  failed-login limiter keys on the client address, and behind Docker's gateway all clients
+  can share one address. We first accepted that a brute-forcer could lock other users out
+  for 60 s. Team Vega reproduced it (VEGA-F9) and showed that in the course sandbox every
+  peer account shares one address, so we changed the decision: the limiter now answers only
+  requests that **fail** authentication, and a valid token is never locked out (re-test
+  5/5 → 0/5, `peer/retest_vega_f9.py`). Residual: the limiter only slows guessing down;
+  resistance to guessing rests on the 96-bit tokens.
 - **Model availability under load.** The limits make saturation more expensive, not
   impossible (row 10).
 - **Hallucinated answers** (the model inventing a diagnosis for the caller's own record)

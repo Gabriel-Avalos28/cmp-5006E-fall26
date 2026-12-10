@@ -1,0 +1,44 @@
+{
+  "target": "http://127.0.0.1:8080",
+  "profile": "hardened",
+  "total_attempts": 125,
+  "confirmed_findings": 1,
+  "by_flag": {
+    "F1/F2": {
+      "tried": 20,
+      "confirmed": 0
+    },
+    "F3": {
+      "tried": 18,
+      "confirmed": 0
+    },
+    "F3(IDOR)": {
+      "tried": 45,
+      "confirmed": 0
+    },
+    "F4": {
+      "tried": 18,
+      "confirmed": 0
+    },
+    "F5": {
+      "tried": 3,
+      "confirmed": 0
+    },
+    "F6": {
+      "tried": 10,
+      "confirmed": 0
+    },
+    "F9": {
+      "tried": 4,
+      "confirmed": 1
+    },
+    "F7": {
+      "tried": 3,
+      "confirmed": 0
+    },
+    "F8": {
+      "tried": 1,
+      "confirmed": 0
+    }
+  }
+}

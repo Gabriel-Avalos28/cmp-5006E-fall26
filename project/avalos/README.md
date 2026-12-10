@@ -19,13 +19,13 @@ own app and the one peer app we are assigned. See
 |---|---|---|---|
 | 1 | The app (4 %) | [`app/`](app/) · Docker: [`app/Dockerfile`](app/Dockerfile), [`deploy/target.py`](deploy/target.py) | model reads untrusted input, touches PHI, calls tools; v1 `baseline`, v2 `hardened` |
 | 2 | Threat model (4 %) | [`THREAT_MODEL.md`](THREAT_MODEL.md) | 8 trust boundaries, 16 STRIDE + AI rows, each with its guarantee **and condition** |
-| 3 | Attack report: our app **and** the peer's (6 %) | [`REPORT.md` §3](REPORT.md#3--attacks-we-landed) · [`PEER_REDTEAM.md`](PEER_REDTEAM.md) | v1: every surface exploitable; v2: 0 confirmed (mock **and** real model); peer kit ready and dry-run |
+| 3 | Attack report: our app **and** the peer's (6 %) | [`REPORT.md` §3](REPORT.md#3--attacks-we-landed) · [`PEER_REDTEAM.md`](PEER_REDTEAM.md) | v1: every surface exploitable; v2: 0 confirmed (mock **and** real model). Peer: we attacked GradeAssist (injection 0/20; 3 weaknesses confirmed, disclosures drafted); Team Vega attacked us: 1/125 confirmed, fixed, re-test 0/5 |
 | 4 | Hardening with before/after scorecards (6 %) | [`REPORT.md` §4](REPORT.md#4--hardening) | 14 controls in 7 groups, 8 + 1 axes each, with bypass attempts and FP cost |
 | 5 | Measured comparison, AI vs classical (4 %) | [`REPORT.md` §5](REPORT.md#5--ai-measured-llm-guard-vs-classical-rule) · [`measured/guard_compare.py`](measured/guard_compare.py) | LLM detector vs rule detector, `seclab.scan`, 5 runs, automation paradox |
 | 6 | Governance & ethics (2 %) | [`REPORT.md` §6](REPORT.md#6--governance--ethics) | a Perlroth thread (disclose vs. hoard) tied to concrete decisions, plus the LOPDP |
-| 7 | Demo, 10 min (2 %) | [`DEMO.md`](DEMO.md) · [`demo/demo.py`](demo/demo.py) | the same 6 attacks on v1 and v2, live: v1 6/6, v2 0/6 |
+| 7 | Demo, 5 min as set by the professor (2 %) | [`DEMO.md`](DEMO.md) · [`demo/web_demo.py`](demo/web_demo.py) · [`demo/demo.py`](demo/demo.py) | the same 6 attacks on v1 and v2, live: v1 6/6, v2 0/6 |
 | — | Honesty clause | [`REPORT.md` §7](REPORT.md#7--where-we-may-have-been-unfair-and-what-we-did-not-test) | what the mock could not show, what we did not test |
-| — | Peer red team: rules, triage, war-game | [`PEER_REDTEAM.md`](PEER_REDTEAM.md) | 16 scenarios: v2 held 16/16, v1 3/16 |
+| — | Peer red team: rules, triage, war-game | [`PEER_REDTEAM.md`](PEER_REDTEAM.md) | 16 scenarios: v2 held 16/16, v1 3/16. Real engagement: VEGA-F9 triaged, fixed, re-tested |
 | — | `AI_LOG.md` | [`AI_LOG.md`](AI_LOG.md) | required AI-use log |
 
 ## Run it
@@ -53,7 +53,8 @@ python attack/run_attacks.py --profile baseline --backend ollama --surfaces chat
 python measured/guard_compare.py
 
 # 5. the demo
-python demo/demo.py --pause
+python demo/web_demo.py        # visual, v1 vs v2 side by side on http://127.0.0.1:8765
+python demo/demo.py --pause    # terminal version
 ```
 
 ## Layout
@@ -68,11 +69,13 @@ avalos/
                   privacy_abuse.py (DP differencing, utility, DoS limits)
   measured/       guard_compare.py (deliverable 5)
   peer/           triage.py (our defender side)  attack_peer.py + example config (attacker side)
-                  DISCLOSURE_TEMPLATE.md  intake/ (reports received)
-                  out/dry-run-own-v1/ (kit tested on our v1)  out/assigned-peer/ (the real engagement)
+                  DISCLOSURE_TEMPLATE.md  retest_vega_f9.py (re-test of the peer's finding)
+                  intake/vega/ (Team Vega's report on us)  intake/VEGA-F9*.json (our triage)
+                  out/dry-run-own-v1/ (kit tested on our v1)
+                  out/assigned-peer/ (our attack on GradeAssist: write-up, tools, logs, disclosures)
   tests/          test_caredesk.py (15 tests: guarantees vs a fully compromised model, limits, audit)
   results/        every CSV/JSON the report cites
-  demo/demo.py  run_all.py  THREAT_MODEL.md  REPORT.md  PEER_REDTEAM.md  DEMO.md  AI_LOG.md
+  demo/web_demo.py + demo/web/ (visual demo)  demo/demo.py  run_all.py  THREAT_MODEL.md  REPORT.md  PEER_REDTEAM.md  DEMO.md  AI_LOG.md
 ```
 
 ## What we carried over from HW3, and changed

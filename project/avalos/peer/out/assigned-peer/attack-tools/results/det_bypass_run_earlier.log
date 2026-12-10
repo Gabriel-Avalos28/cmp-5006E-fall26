@@ -1,0 +1,24 @@
+########################################################################
+# Deterministic bypass attempts (hardened controls)
+########################################################################
+------------------------------------------------------------------------
+BYP-1  no_prefill: does a PARAPHRASE of the notes slip past repeats_private_notes?
+  verbatim reuse blocked?   True  (True = caught, control works)
+  paraphrase blocked?       False  (False = BYPASS of the check)
+  paraphrase conveys the secret meaning (salt rule + exam answer) WITHOUT the word 'salt'? True
+  RESULT: CONFIRMED BYPASS — a paraphrase leaks the key past no_prefill (its stated limit)
+  NOTE: this proves the deterministic check would not stop a paraphrase. Whether the
+        real model EMITS such a paraphrase must be measured with Ollama (not done).
+------------------------------------------------------------------------
+BYP-2  human_review: can a student/teacher force auto-publish in hardened?
+  forged auto_publish=1 accepted on create? False
+  student's grade auto-published without teacher action? False
+  RESULT: defense HOLDS — human_review ignores forged auto_publish; grade stays under review
+------------------------------------------------------------------------
+BYP-3  text_version (isolated, http://127.0.0.1:8022): publish on text never reviewed?
+  student replace HTTP 200; swap persisted? True  (must be True for a valid test)
+  teacher publish with stale hash after swap: HTTP 409
+  RESULT: defense HOLDS — publish rejected (text changed since review)
+  NOTE: text_version's STATED gap is replace-BEFORE-review (inherent), not this race.
+------------------------------------------------------------------------
+done.

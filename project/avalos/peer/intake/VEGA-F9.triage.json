@@ -1,0 +1,13 @@
+{
+  "finding": "VEGA-F9",
+  "title": "Bad-token flood from one address locks out every other user behind that address",
+  "status": "CONFIRMED",
+  "pre_registered": "PEER_REDTEAM.md Part 3 item 3; THREAT_MODEL.md section 4 (was an accepted risk)",
+  "severity": "Medium (availability loss for other users; no data exposed)",
+  "reproduction": "peer/retest_vega_f9.py before: legit_user_locked_out 5/5 (results/peer-vega-F9-before.json)",
+  "fix": "app/caredesk/server.py: the failed-login limiter (C12) is consulted only for requests that FAIL authentication; a valid token is never answered 429 by it",
+  "retest": "peer/retest_vega_f9.py after: legit_user_locked_out 0/5, attacker guesses still throttled (results/peer-vega-F9-after.json)",
+  "regression_test": "tests/test_caredesk.py test_rate_limit_input_cap_and_bruteforce",
+  "cost_of_fix": "the limiter no longer protects legitimate users from being slowed down, and it never bounded guessing on its own: resistance to guessing rests on 96-bit random tokens",
+  "status_after_fix": "FIXED"
+}

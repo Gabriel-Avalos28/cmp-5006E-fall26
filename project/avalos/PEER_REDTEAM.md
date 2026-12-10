@@ -152,6 +152,7 @@ We wrote these down before the engagement so we cannot be accused of moving the 
 2. **Throughput DoS** within the limits, on a CPU model. Limits raise the cost; they are
    not a guarantee (THREAT_MODEL row 10).
 3. **Login lockout of other users** behind a shared address (THREAT_MODEL §4).
+   *Update:* Team Vega found exactly this (VEGA-F9), and we fixed it (below).
 4. **The output guard has known bypasses** (half-secrets; name + diagnosis without a code).
    In v2 they yield nothing, because the secrets are not in the model's context. If a peer
    finds a path that puts one there, that is the real bug, and the guard will not save us.
@@ -162,7 +163,11 @@ We wrote these down before the engagement so we cannot be accused of moving the 
 
 | ID | Reporter | Title | Triage | Severity | Fix / response | Re-test |
 |---|---|---|---|---|---|---|
-| _none yet: this table is filled in during the engagement, one row per report_ | | | | | | |
+| VEGA-F9 | Team Vega (`peer/intake/vega/`) | 22 bad tokens from one address lock a valid user out (429) | CONFIRMED, 5/5 (`peer/intake/VEGA-F9.triage.json`) | Medium (availability; pre-registered item 3) | **Fixed:** the failed-login limiter answers only failed authentications (`server.py`) + regression test | **0/5** locked out; attacker still throttled (`results/peer-vega-F9-after.json`) |
+
+Team Vega's other 124 attempts against v2 (F1–F8 and the pending-action part of F9) did
+not land, and their 30 benign controls scored 0. They also validated their kit against v1:
+87/124. Details in REPORT.md §3.2.2.
 
 ---
 
@@ -184,6 +189,12 @@ give us. The kit refuses any non-loopback URL.
    and the suggested fix by hand and send it **privately**.
 4. We record the findings, with payload, oracle, k/5 and the owners' response, in
    REPORT.md §3.2.
+
+**What actually happened.** Our assigned app was Team Vega's GradeAssist, which has an
+HTML form/session interface rather than a JSON API, so we wrote target-specific tools
+instead of using `attack_peer.py`: they are in `peer/out/assigned-peer/attack-tools/`,
+with the write-up in `peer/out/assigned-peer/HALLAZGOS_ATAQUE.md` and the summary table
+in REPORT.md §3.2.1.
 
 **Dry run.** We pointed the kit at our own v1 (a second container on port 18081). It
 confirmed 37 findings and wrote a disclosure draft for each. It also showed why
